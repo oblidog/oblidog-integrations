@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.4.10 (2026-12-04)
+
+### Fix
+
+- **deps**: release soupsieve security update (#65)
+
 ## v0.4.9 (2026-12-02)
 
 ### Fix
