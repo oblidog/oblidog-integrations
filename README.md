@@ -50,17 +50,20 @@ make print-iprzedszkole-schema
 ### Register the category data schema
 
 With Ledger v0.27.0 or later, run setup once for each category and connection
-key. The command uses only `OBLIDOG_URL` and `OBLIDOG_API_KEY` from the account's
-configuration.
+key:
 
 ```bash
-uv run --env-file .env.ekartoteka oblidog-integrations ekartoteka --register-schema
-uv run --env-file .env.iprzedszkole oblidog-integrations iprzedszkole --register-schema
-uv run --env-file .env.nju.account-one oblidog-integrations nju --register-schema
-uv run --env-file .env.nju.account-two oblidog-integrations nju --register-schema
+make register-ekartoteka-schema
+make register-iprzedszkole-schema
+make register-nju-schema SCHEMA_ENV_FILE=.env.nju.account-one
+make register-nju-schema SCHEMA_ENV_FILE=.env.nju.account-two
 ```
 
-For a single local NJU account, use `.env.nju` as the environment file.
+By default, each target reads `.env.ekartoteka`, `.env.iprzedszkole` or
+`.env.nju`, respectively. Use `SCHEMA_ENV_FILE` to select a different account file.
+The targets load `OBLIDOG_URL` and `OBLIDOG_API_KEY` from that file, even if your
+shell has exported values for another account.
+
 An identical registration returns the active schema version. If that version
 differs from the importer's schema, the command exits nonzero and points to
 the category's **Custom fields**. Scheduled runs continue to use their normal

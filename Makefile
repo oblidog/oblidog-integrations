@@ -1,4 +1,5 @@
 .PHONY: help sync lint format format-check typecheck test check run-demo run-ekartoteka run-iprzedszkole run-nju print-ekartoteka-schema print-iprzedszkole-schema print-nju-schema test-e2e-ekartoteka
+.PHONY: register-ekartoteka-schema register-iprzedszkole-schema register-nju-schema
 
 help:
 	@echo "Available targets:"
@@ -16,6 +17,10 @@ help:
 	@echo "  make print-ekartoteka-schema  Print the e-Kartoteka category-data JSON Schema"
 	@echo "  make print-iprzedszkole-schema Print the iPrzedszkole category-data JSON Schema"
 	@echo "  make print-nju-schema         Print the NJU category-data JSON Schema"
+	@echo "  make register-ekartoteka-schema   Register the e-Kartoteka category data schema"
+	@echo "  make register-iprzedszkole-schema Register the iPrzedszkole category data schema"
+	@echo "  make register-nju-schema         Register the NJU category data schema"
+	@echo "    Set SCHEMA_ENV_FILE to use a specific account file"
 	@echo "  make test-e2e-ekartoteka  Run read-only e-Kartoteka E2E tests"
 
 sync:
@@ -61,6 +66,11 @@ print-iprzedszkole-schema:
 
 print-nju-schema:
 	@uv run python -m oblidog_integrations.integrations.nju.schema
+
+register-ekartoteka-schema register-iprzedszkole-schema register-nju-schema: register-%-schema:
+	@env_file="$(or $(SCHEMA_ENV_FILE),.env.$*)"; \
+	  test -f "$$env_file" || { printf 'Missing account file: %s\n' "$$env_file" >&2; exit 1; }; \
+	  env -u OBLIDOG_URL -u OBLIDOG_API_KEY uv run --env-file "$$env_file" oblidog-integrations "$*" --register-schema
 
 test-e2e-ekartoteka:
 	@test -f .env.ekartoteka || { echo "Missing .env.ekartoteka; copy .env.ekartoteka.example first."; exit 1; }
