@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.4.11 (2026-12-24)
+
+### Fix
+
+- **deps**: bump the python-dependencies group with 4 updates (#69)
+
 ## v0.4.10 (2026-12-04)
 
 ### Fix
