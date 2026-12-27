@@ -392,16 +392,16 @@ wheels = [
 
 [[package]]
 name = "oblidog-client"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "attrs" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/52/34/e4403523e42e27161de479a7195073d8105487369f3274cc8fe97a1bffe9/oblidog_client-0.3.0.tar.gz", hash = "sha256:39dda2be1f3b55b8ec751fa7d5ee4dbe53e686aaa21c70ee898c4eb98e205658", size = 140621, upload-time = "2026-11-22T21:32:56.729Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/69/17a519f412ec331587f38369ed753b434df0d4534acf2ba96c5cd3a8aba9/oblidog_client-0.4.0.tar.gz", hash = "sha256:2a0b73eba20f5daec7e91cfa3de62f0d42f8e142fb31f2467c6b55a1edfab1a3", size = 145768, upload-time = "2026-12-27T18:12:38.556Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ce/9f/fbee2c33da65feeb8ada78d8ccd1e79051022742d3eaceb5cb2e0c4ccc84/oblidog_client-0.3.0-py3-none-any.whl", hash = "sha256:843aee28128bfa9d825df5724a5afe4a891ecb001a63b26dda7866085860d329", size = 82183, upload-time = "2026-11-22T21:32:55.71Z" },
+    { url = "https://files.pythonhosted.org/packages/da/8e/fe1116dd011e653b1363da05de967f8f997f24d399b7879c0a4e09fbe50e/oblidog_client-0.4.0-py3-none-any.whl", hash = "sha256:4a1de84e1f00906d2d307f19cca44af10ecab0073fc14d4ec702b45c6402f6c4", size = 90872, upload-time = "2026-12-27T18:12:37.16Z" },
 ]
 
 [[package]]
@@ -430,7 +430,7 @@ requires-dist = [
     { name = "beautifulsoup4", specifier = ">=4.12" },
     { name = "holidays", specifier = ">=0.99,<1.0" },
     { name = "httpx", specifier = ">=0.27,<0.30" },
-    { name = "oblidog-client", specifier = "==0.3.0" },
+    { name = "oblidog-client", specifier = "==0.4.0" },
     { name = "pydantic", specifier = ">=2.0" },
     { name = "structlog", specifier = ">=25.0" },
 ]
