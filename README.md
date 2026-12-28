@@ -27,7 +27,7 @@ CLI dispatches integrations through the shared lifecycle reporter.
 
 Python 3.12 and `uv` are used for dependency management.
 
-`oblidog-client 0.2.0` is resolved from PyPI. Its API key is scoped to exactly
+`oblidog-client 0.4.0` is resolved from PyPI. Its API key is scoped to exactly
 one integration and Oblidog category.
 
 ```bash
@@ -47,8 +47,29 @@ make run-iprzedszkole
 make print-iprzedszkole-schema
 ```
 
-`make print-ekartoteka-schema` prints the JSON Schema for the flat e-Kartoteka
-category-data record. Paste it into the category-schema import in Oblidog Ledger.
+### Register the category data schema
+
+With Ledger v0.27.0 or later, run setup once for each category and connection
+key:
+
+```bash
+make register-ekartoteka-schema
+make register-iprzedszkole-schema
+make register-nju-schema SCHEMA_ENV_FILE=.env.nju.account-one
+make register-nju-schema SCHEMA_ENV_FILE=.env.nju.account-two
+```
+
+By default, each target reads `.env.ekartoteka`, `.env.iprzedszkole` or
+`.env.nju`, respectively. Use `SCHEMA_ENV_FILE` to select a different account file.
+The targets load `OBLIDOG_URL` and `OBLIDOG_API_KEY` from that file, even if your
+shell has exported values for another account.
+
+An identical registration returns the active schema version. If that version
+differs from the importer's schema, the command exits nonzero and points to
+the category's **Custom fields**. Scheduled runs continue to use their normal
+sync command. You can also use `make print-ekartoteka-schema`,
+`make print-iprzedszkole-schema` or `make print-nju-schema` and import the JSON
+manually in Ledger.
 
 Before running e-Kartoteka for the first time, prepare its local configuration:
 
@@ -126,6 +147,17 @@ The production Compose file defines four independent services:
 
 Each NJU account gets its own credentials, Oblidog category, and state volume.
 All services use the same immutable application image.
+
+With the account files in place, register each category from the deployment
+directory:
+
+```bash
+docker compose run --rm --entrypoint oblidog-integrations ekartoteka ekartoteka --register-schema
+docker compose run --rm --entrypoint oblidog-integrations iprzedszkole iprzedszkole --register-schema
+docker compose run --rm --entrypoint oblidog-integrations nju-account-one nju --register-schema
+docker compose run --rm --entrypoint oblidog-integrations nju-account-two nju --register-schema
+```
+
 
 ### Install deployment files
 
