@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.5.0 (2026-12-28)
+
+### Feat
+
+- **integrations**: register category schemas during explicit setup (#72)
+
 ## v0.4.11 (2026-12-24)
 
 ### Fix
