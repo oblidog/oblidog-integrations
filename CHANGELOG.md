@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.5.1 (2027-01-02)
+
+### Fix
+
+- **deps**: update Oblidog SDK to 0.4.1 (#75)
+
 ## v0.5.0 (2026-12-28)
 
 ### Feat
