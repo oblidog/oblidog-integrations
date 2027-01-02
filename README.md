@@ -71,6 +71,29 @@ sync command. You can also use `make print-ekartoteka-schema`,
 `make print-iprzedszkole-schema` or `make print-nju-schema` and import the JSON
 manually in Ledger.
 
+### Propose an update to an active schema
+
+Use this when upgrading an importer whose JSON Schema changed:
+
+```bash
+make propose-ekartoteka-schema
+make propose-iprzedszkole-schema
+make propose-nju-schema SCHEMA_ENV_FILE=.env.nju.account-one
+make propose-nju-schema SCHEMA_ENV_FILE=.env.nju.account-two
+```
+
+The command reads the active version and submits a proposal for that version.
+Review the differences and approve the proposal in the category's **Custom
+fields** in Ledger. For an incompatible update, pause the old runner before
+approval and start the updated runner after activation. If the active version
+changes during submission, review the new active schema before rerunning the
+command.
+
+Submitting the active definition clears an outstanding proposal from the
+same integration. If there is no outstanding proposal from that integration,
+the command reports that the definition already matches. For a category with
+no active schema, run the registration command first.
+
 Before running e-Kartoteka for the first time, prepare its local configuration:
 
 ```bash
@@ -157,6 +180,14 @@ docker compose run --rm --entrypoint oblidog-integrations iprzedszkole iprzedszk
 docker compose run --rm --entrypoint oblidog-integrations nju-account-one nju --register-schema
 docker compose run --rm --entrypoint oblidog-integrations nju-account-two nju --register-schema
 ```
+
+To propose an update for a deployed service, use its existing account file
+through Compose and pass `--propose-schema`. For example:
+
+```bash
+docker compose run --rm --entrypoint oblidog-integrations nju-account-two nju --propose-schema
+```
+
 
 
 ### Install deployment files

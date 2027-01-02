@@ -34,7 +34,27 @@ SCHEMA_BUILDERS: dict[str, Callable[[], dict[str, Any]]] = {
 }
 
 
-def _register_schema(integration: str) -> None:
+def _propose_schema(client: OblidogClient, definition: dict[str, Any]) -> str:
+    active = client.category_data.schema()
+    try:
+        proposal = client.category_data.propose_schema(
+            definition, expected_active_version=active.version
+        )
+    except OblidogApiError as error:
+        if error.code == "category_schema_already_active":
+            return f"active category schema v{active.version} already matches"
+        raise
+
+    if proposal is None:
+        return f"pending proposal withdrawn; active category schema v{active.version}"
+    return (
+        f"proposal {proposal.id} submitted against active schema "
+        f"v{proposal.base_version}. Review it in the category's Custom fields "
+        "in Oblidog Ledger."
+    )
+
+
+def _manage_schema(integration: str, *, propose: bool) -> None:
     base_url = os.getenv("OBLIDOG_URL")
     if not base_url:
         raise SystemExit("Missing required environment variable: OBLIDOG_URL")
@@ -42,34 +62,54 @@ def _register_schema(integration: str) -> None:
     if not api_key:
         raise SystemExit("Missing required environment variable: OBLIDOG_API_KEY")
 
+    operation = "proposal" if propose else "registration"
+    definition = SCHEMA_BUILDERS[integration]()
     try:
         with OblidogClient(base_url=base_url, api_key=api_key) as client:
-            active = client.category_data.ensure_schema(SCHEMA_BUILDERS[integration]())
+            if propose:
+                message = _propose_schema(client, definition)
+            else:
+                active = client.category_data.ensure_schema(definition)
+                message = f"active category schema v{active.version}"
     except OblidogApiError as error:
+        if propose and error.code in {
+            "category_schema_not_found",
+            "category_schema_not_configured",
+        }:
+            raise SystemExit(
+                f"{integration}: no active category schema. Run --register-schema first."
+            ) from None
         if error.code == "category_schema_conflict":
             version = error.params.get("active_schema_version")
             active_version = f" v{version}" if type(version) is int else ""
+            reason = "changed during submission" if propose else "differs"
             raise SystemExit(
-                f"{integration}: active schema{active_version} differs. "
+                f"{integration}: active schema{active_version} {reason}. "
                 "Review it in the category's Custom fields in Oblidog Ledger."
             ) from None
         raise SystemExit(
-            f"{integration}: schema registration failed (HTTP {error.status_code})."
+            f"{integration}: schema {operation} failed (HTTP {error.status_code})."
         ) from None
     except OblidogError as error:
         raise SystemExit(
-            f"{integration}: schema registration failed ({type(error).__name__})."
+            f"{integration}: schema {operation} failed ({type(error).__name__})."
         ) from None
-    print(f"{integration}: active category schema v{active.version}")
+    print(f"{integration}: {message}")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run an Oblidog integration")
     parser.add_argument("integration", choices=sorted(INTEGRATIONS))
-    parser.add_argument(
+    schema_actions = parser.add_mutually_exclusive_group()
+    schema_actions.add_argument(
         "--register-schema",
         action="store_true",
         help="Register the category data schema without running a sync",
+    )
+    schema_actions.add_argument(
+        "--propose-schema",
+        action="store_true",
+        help="Propose an update to the category data schema without running a sync",
     )
     return parser
 
@@ -78,10 +118,10 @@ def main() -> None:
     configure_logging()
     parser = build_parser()
     args = parser.parse_args()
-    if args.register_schema:
+    if args.register_schema or args.propose_schema:
         if args.integration not in SCHEMA_BUILDERS:
             parser.error(f"{args.integration} has no category data schema")
-        _register_schema(args.integration)
+        _manage_schema(args.integration, propose=args.propose_schema)
         return
     try:
         run_with_reporting(args.integration, INTEGRATIONS[args.integration])
