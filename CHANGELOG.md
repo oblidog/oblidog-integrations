@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v0.6.0 (2027-01-02)
+
+### Feat
+
+- **integrations**: propose category schema updates on demand (#77)
+
 ## v0.5.1 (2027-01-02)
 
 ### Fix
